@@ -1,0 +1,52 @@
+<component name="InspectionProjectProfileManager">
+  <profile version="1.0">
+    <option name="myName" value="Project Default" />
+    <inspection_tool class="PyPackageRequirementsInspection" enabled="true" level="WARNING" enabled_by_default="true">
+      <option name="ignoredPackages">
+        <list>
+          <option value="asgiref" />
+          <option value="Django" />
+          <option value="psycopg2-binary" />
+          <option value="python-decouple" />
+          <option value="sqlparse" />
+          <option value="gunicorn" />
+          <option value="dj-database-url" />
+          <option value="django-allauth" />
+          <option value="django-allauth-ui" />
+          <option value="django-widget-tweaks" />
+          <option value="slippers" />
+          <option value="whitenoise" />
+          <option value="celery" />
+          <option value="redis" />
+          <option value="django-celery-results" />
+          <option value="beautifulsoup4" />
+          <option value="requests" />
+          <option value="pydantic" />
+          <option value="woocommerce" />
+          <option value="djangorestframework" />
+          <option value="markdown" />
+          <option value="django-filter" />
+          <option value="django-celery-beat" />
+          <option value="openai" />
+          <option value="flower" />
+          <option value="matplotlib" />
+          <option value="plotly" />
+          <option value="openpyxl" />
+          <option value="django-environ" />
+          <option value="django-storages" />
+          <option value="pytest" />
+          <option value="pytest-django" />
+          <option value="black" />
+          <option value="ruff" />
+        </list>
+      </option>
+    </inspection_tool>
+    <inspection_tool class="PyStubPackagesAdvertiser" enabled="true" level="WARNING" enabled_by_default="true">
+      <option name="ignoredPackages">
+        <list>
+          <option value="pandas" />
+        </list>
+      </option>
+    </inspection_tool>
+  </profile>
+</component>
