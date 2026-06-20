@@ -50,40 +50,54 @@ class TestParseMcrPurchaseOrder:
 
     def test_po_number_extracted(self, sample_mcr_text):
         result = parse_mcr_purchase_order(sample_mcr_text)
-        assert result.data.purchase_order_number == "PO-2024-001"
+        assert result.data.purchase_order_number == "100000"
 
     def test_vendor_number_extracted(self, sample_mcr_text):
         result = parse_mcr_purchase_order(sample_mcr_text)
-        assert result.data.vendor_number == "V-12345"
+        assert result.data.vendor_number == "L00141"
+
+    def test_order_date_normalized(self, sample_mcr_text):
+        result = parse_mcr_purchase_order(sample_mcr_text)
+        assert result.data.order_date == "2024-08-16"
 
     def test_payment_terms_extracted(self, sample_mcr_text):
         result = parse_mcr_purchase_order(sample_mcr_text)
-        assert result.data.payment_terms == "Net 30"
+        assert result.data.payment_terms == "30 dagar netto"
+
+    def test_note_of_goods_extracted(self, sample_mcr_text):
+        result = parse_mcr_purchase_order(sample_mcr_text)
+        assert result.data.note_of_goods == "MCR03"
 
     def test_currency_extracted(self, sample_mcr_text):
         result = parse_mcr_purchase_order(sample_mcr_text)
         assert result.data.currency == "EUR"
 
+    def test_vendor_contact_extracted(self, sample_mcr_text):
+        result = parse_mcr_purchase_order(sample_mcr_text)
+        assert result.data.vendor is not None
+        assert result.data.vendor.contact == "Karin Schaefer"
+
     def test_vat_number_in_vendor(self, sample_mcr_text):
         result = parse_mcr_purchase_order(sample_mcr_text)
         assert result.data.vendor is not None
-        assert result.data.vendor.vat_registration_no == "SE123456789"
+        assert result.data.vendor.vat_registration_no == "DE814860766"
 
     def test_line_items_count(self, sample_mcr_text):
         result = parse_mcr_purchase_order(sample_mcr_text)
-        assert len(result.data.line_items) == 2
+        assert len(result.data.line_items) == 1
 
     def test_line_item_fields(self, sample_mcr_text):
         result = parse_mcr_purchase_order(sample_mcr_text)
         first = result.data.line_items[0]
         assert first.item_no == "ART10247"
+        assert first.description == "Vändskiva (komplett)"
         assert first.quantity == Decimal("1")
         assert first.unit_price == Decimal("5.00")
         assert first.amount == Decimal("5.00")
 
     def test_total_amount_extracted(self, sample_mcr_text):
         result = parse_mcr_purchase_order(sample_mcr_text)
-        assert result.data.amount_excl_vat == Decimal("10.00")
+        assert result.data.amount_excl_vat == Decimal("5.00")
 
     def test_missing_po_number_warns(self):
         text = "Date: 15.01.2024\nCustomer: Test Corp\nTotal EUR 0,00\n"

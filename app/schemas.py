@@ -17,6 +17,9 @@ class Party(BaseModel):
     contact: Optional[str] = None
     vat_registration_no: Optional[str] = None
     address: Optional[str] = None
+    postal_code: Optional[str] = None
+    city: Optional[str] = None
+    country: Optional[str] = None
 
 
 class PurchaseOrder(BaseModel):
@@ -27,8 +30,9 @@ class PurchaseOrder(BaseModel):
     payment_terms: Optional[str] = None
     note_of_goods: Optional[str] = None
     currency: Optional[str] = "EUR"
-    buyer: Optional[Party] = None
     vendor: Optional[Party] = None
+    ship_to: Optional[Party] = None
+    purchaser: Optional[str] = None
     line_items: list[LineItem]
     amount_excl_vat: Decimal
 
