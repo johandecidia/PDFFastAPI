@@ -1,0 +1,27 @@
+{
+  "language": "sv",
+  "profile_key": "mcr_bc_purchase_order_sv_v1",
+  "status": "completed",
+  "requires_review": false,
+  "purchase_order_number": "100004",
+  "vendor_number": "L00186",
+  "order_date": "2026-06-23",
+  "currency": "SEK",
+  "vendor": {
+    "company": "Containertjänst i Tyresö AB"
+  },
+  "ship_to": {
+    "company": "MCR Mobile Container Repair AB"
+  },
+  "line_items": [
+    {
+      "item_no": "ART25304",
+      "description": "Boom 5 - Klass 5",
+      "quantity": "20",
+      "unit_of_measure": "Styck",
+      "unit_price": "2091.68",
+      "amount": "41833.60"
+    }
+  ],
+  "amount_excl_vat": "41833.60"
+}

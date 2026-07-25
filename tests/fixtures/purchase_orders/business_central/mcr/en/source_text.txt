@@ -1,0 +1,31 @@
+Purchase Order
+100000
+No.
+L00141
+Vendor No. Page
+1
+Ship-to Address
+MCR Mobile Container Repair AB
+Receiving Dept
+Hamngatan 1
+211 22 Malmö
+Sweden
+Buy-from Address
+MCR GmbH
+Karin Schaefer
+Industriestrasse 5
+638 56 Bessenbach
+Germany
+Order Date 24-08-16
+Shipment Date 24-08-20
+Payment Terms 30 dagar netto
+Note of Goods MCR03
+Buy-from Contact Karin Schaefer
+VAT Registration No. DE814860766
+Purchaser Per Järhult
+
+ART10247 Vändskiva (komplett) 1 Pieces 5,00 5,00
+ART10248 Bolt M12 10 Pieces 2,50 25,00
+
+EUR 30,00
+Amount Excl. VAT

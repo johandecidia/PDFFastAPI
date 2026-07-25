@@ -1,0 +1,32 @@
+Inköpsorder
+100004
+Nr
+L00186
+Leverantörsnr Sida
+1
+Valuta SEK
+Leveransadress
+MCR Mobile Container Repair AB
+Godsmottagning
+Hamngatan 1
+211 22 Malmö
+Sverige
+Leverantörsadress
+Containertjänst i Tyresö AB
+Anna Svensson
+Industrivägen 12
+135 40 Tyresö
+Sverige
+Orderdatum 26-06-23
+Leveransdatum 26-06-30
+Betalningsvillkor 30 dagar netto
+Leveransvillkor Fritt vårt lager
+Godsmärke MCR03
+Er kontakt Anna Svensson
+Inköpare Per Järhult
+Momsreg.nr SE556677889901
+
+Nr Beskrivning Antal Enhet A-pris Belopp
+ART25304 Boom 5 - Klass 5 20 Styck 2 091,68 41 833,60
+
+Belopp exkl. moms 41 833,60

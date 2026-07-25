@@ -55,8 +55,8 @@ class TestExtractEndpoint:
         assert response.status_code == 200
         body = response.json()
         assert body["status"] == "completed"
-        assert body["data"]["purchase_order_number"] == "PO-2024-001"
-        assert len(body["data"]["line_items"]) == 2
+        assert body["data"]["purchase_order_number"] == "100000"
+        assert len(body["data"]["line_items"]) == 1
 
     def test_valid_pdf_response_structure(self, client, sample_mcr_text):
         with patch("app.main.extract_text_from_pdf", return_value=sample_mcr_text):

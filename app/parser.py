@@ -77,8 +77,18 @@ def _parse_party_lines(lines: list[str]) -> dict:
 def parse_mcr_purchase_order(text: str) -> ExtractionResponse:
     warnings: list[str] = []
 
-    # PO number and vendor number: "No. Vendor No. Page\n100000 L00141 1"
-    po_number = find(r"No\.\s+Vendor No\.\s+Page\s+(\d+)", text, flags=re.IGNORECASE | re.DOTALL)
+    # PO number and vendor number.
+    # pdfplumber linearizes the BC three-column header (No. / Vendor No. / Page)
+    # so that each *value* lands on the line directly ABOVE its label, e.g.:
+    #     100000            <- No. value
+    #     No.
+    #     L00141            <- Vendor No. value
+    #     Vendor No. Page
+    # Try that value-before-label layout first, then fall back to the older
+    # single-line "No. Vendor No. Page 100000 L00141 1" form and generic patterns.
+    po_number = find(r"^(\d+)\s*\nNo\.\s*$", text, flags=re.IGNORECASE | re.MULTILINE)
+    if not po_number:
+        po_number = find(r"No\.\s+Vendor No\.\s+Page\s+(\d+)", text, flags=re.IGNORECASE | re.DOTALL)
     if not po_number:
         po_number = find(r"Order No\.?\s*[:\-]?\s*(\S+)", text)
     if not po_number:
@@ -87,7 +97,9 @@ def parse_mcr_purchase_order(text: str) -> ExtractionResponse:
         warnings.append("Purchase order number not found")
         po_number = "UNKNOWN"
 
-    vendor_number = find(r"No\.\s+Vendor No\.\s+Page\s+\d+\s+(\w+)", text, flags=re.IGNORECASE | re.DOTALL)
+    vendor_number = find(r"^(\w+)\s*\nVendor No\.", text, flags=re.IGNORECASE | re.MULTILINE)
+    if not vendor_number:
+        vendor_number = find(r"No\.\s+Vendor No\.\s+Page\s+\d+\s+(\w+)", text, flags=re.IGNORECASE | re.DOTALL)
     if not vendor_number:
         vendor_number = find(r"Vendor\s+(?:No\.?|Number|Code)\s*[:\-]?\s*(\S+)", text)
 
