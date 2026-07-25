@@ -55,7 +55,12 @@ def make_pdf_bytes(pages: list[list[Placement]]) -> bytes:
     write_obj(catalog_num, f"<< /Type /Catalog /Pages {pages_num} 0 R >>".encode())
     kids_str = " ".join(f"{k} 0 R" for k in kids)
     write_obj(pages_num, f"<< /Type /Pages /Kids [{kids_str}] /Count {len(kids)} >>".encode())
-    write_obj(font_num, b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
+    # WinAnsiEncoding so Latin-1 bytes (å ä ö ü etc.) map to the right glyphs.
+    write_obj(
+        font_num,
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica "
+        b"/Encoding /WinAnsiEncoding >>",
+    )
     for page_num, content_num, stream in page_defs:
         page_body = (
             f"<< /Type /Page /Parent {pages_num} 0 R "
