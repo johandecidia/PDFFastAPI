@@ -1,0 +1,61 @@
+{
+  "profile_key": "mcr_bc_purchase_order_sv_v1",
+  "version": 1,
+  "active": true,
+  "document_type": "purchase_order",
+  "language": "sv",
+  "source_system": "business_central",
+  "issuer": "MCR Mobile Container Repair AB",
+  "detection": {
+    "minimum_score": 2.0,
+    "anchors": [
+      {"text": "Inköpsorder", "weight": 2.0, "required": true},
+      {"text": "Leverantörsnr", "weight": 1.0},
+      {"text": "Belopp exkl. moms", "weight": 1.0},
+      {"text": "MCR Mobile Container Repair AB", "weight": 0.5}
+    ]
+  },
+  "locale": {
+    "decimal_separator": ",",
+    "thousands_separators": [" ", " ", " ", " "],
+    "date_formats": ["%y-%m-%d", "%Y-%m-%d"]
+  },
+  "labels": {
+    "purchase_order_number": ["Nr"],
+    "vendor_number": ["Leverantörsnr"],
+    "order_date": ["Orderdatum"],
+    "expected_receipt_date": ["Leveransdatum"],
+    "payment_terms": ["Betalningsvillkor"],
+    "shipment_method": ["Leveransvillkor"],
+    "note_of_goods": ["Godsmärke"],
+    "vendor_address": ["Leverantörsadress"],
+    "vendor_contact": ["Er kontakt"],
+    "ship_to_address": ["Leveransadress"],
+    "purchaser": ["Inköpare"],
+    "vat_registration_number": ["Momsreg.nr"],
+    "amount_excl_vat": ["Belopp exkl. moms"],
+    "page": ["Sida"]
+  },
+  "value_mappings": {
+    "unit_of_measure": {
+      "Styck": "Styck",
+      "Stk": "Styck",
+      "st": "Styck",
+      "Pieces": "Pieces",
+      "Pcs": "Pieces",
+      "Each": "Each",
+      "EA": "EA"
+    }
+  },
+  "line_table": {
+    "headers": {
+      "item_no": ["Nr"],
+      "description": ["Beskrivning"],
+      "quantity": ["Antal"],
+      "unit_of_measure": ["Enhet"],
+      "unit_price": ["A-pris"],
+      "amount": ["Belopp"]
+    },
+    "stop_anchors": ["Belopp exkl. moms", "Summa", "Moms"]
+  }
+}
