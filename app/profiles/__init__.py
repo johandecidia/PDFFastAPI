@@ -9,6 +9,16 @@ from .models import (
     LocaleConfig,
 )
 from .repository import DEFINITIONS_DIR, FileProfileRepository, ProfileRepository
+from .resolver import (
+    AMBIGUITY_MARGIN,
+    ProfileDocumentTypeMismatch,
+    ProfileMatch,
+    ProfileResolutionError,
+    ResolvedProfile,
+    UnknownProfileKeyError,
+    UnsupportedLanguageError,
+    resolve_profile,
+)
 
 __all__ = [
     "DetectionAnchor",
@@ -21,4 +31,12 @@ __all__ = [
     "ProfileRepository",
     "FileProfileRepository",
     "DEFINITIONS_DIR",
+    "AMBIGUITY_MARGIN",
+    "ProfileMatch",
+    "ResolvedProfile",
+    "resolve_profile",
+    "ProfileResolutionError",
+    "UnknownProfileKeyError",
+    "UnsupportedLanguageError",
+    "ProfileDocumentTypeMismatch",
 ]
