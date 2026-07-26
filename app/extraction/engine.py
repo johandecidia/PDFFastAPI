@@ -12,6 +12,7 @@ from app.normalization import NormalizationError, normalize_date, parse_decimal
 from app.profiles.models import DocumentProfile
 
 from . import field_extractor as fx
+from .party_extractor import extract_parties
 from .models import ExtractedValue, ExtractionResult
 
 _NONE = "none"
@@ -25,6 +26,7 @@ LABEL_FIELDS = [
     "note_of_goods",
     "purchaser",
     "vat_registration_number",
+    "vendor_contact",
 ]
 DATE_FIELDS = {"order_date", "expected_receipt_date"}
 
@@ -55,11 +57,30 @@ class PurchaseOrderExtractionEngine:
         fields["currency"] = fx.detect_currency(document)
         fields["amount_excl_vat"] = self._amount_excl_vat(profile, lines)
 
+        parties = extract_parties(document, profile)
+        vendor = parties.get("vendor")
+        ship_to = parties.get("ship_to")
+
+        # The VAT number and buy-from contact are separate header lines; fold them into
+        # the vendor party when present.
+        if vendor is not None:
+            vat = fields["vat_registration_number"].value
+            if vat:
+                vendor.vat_registration_no = vat
+            contact = fields["vendor_contact"].value if "vendor_contact" in fields else None
+            if contact:
+                vendor.contact = contact
+
         warning_codes: list[str] = []
         for value in fields.values():
             warning_codes.extend(value.warning_codes)
 
-        return ExtractionResult(fields=fields, warning_codes=_dedup(warning_codes))
+        return ExtractionResult(
+            fields=fields,
+            vendor=vendor,
+            ship_to=ship_to,
+            warning_codes=_dedup(warning_codes),
+        )
 
     # ------------------------------------------------------------------ #
     def _po_number(self, document, profile, lines) -> ExtractedValue:

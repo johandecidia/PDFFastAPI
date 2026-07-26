@@ -18,9 +18,28 @@ class ExtractedValue(BaseModel):
     warning_codes: list[str] = []
 
 
+class PartyValue(BaseModel):
+    company: str | None = None
+    contact: str | None = None
+    address: str | None = None
+    postal_code: str | None = None
+    city: str | None = None
+    country: str | None = None
+    vat_registration_no: str | None = None
+    strategy: str = "block_between_anchors"
+    page_number: int | None = None
+
+    def is_empty(self) -> bool:
+        return not any(
+            [self.company, self.contact, self.address, self.postal_code, self.city]
+        )
+
+
 class ExtractionResult(BaseModel):
     # canonical field name -> extracted value
     fields: dict[str, ExtractedValue] = {}
+    vendor: PartyValue | None = None
+    ship_to: PartyValue | None = None
     warning_codes: list[str] = []
 
     def get(self, name: str) -> ExtractedValue | None:
