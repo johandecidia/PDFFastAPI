@@ -176,7 +176,7 @@ def _rows_to_items(
         if "amount" in failed:
             warnings.append("line_item_parse_failed")
             continue
-        item.warning_codes = [f"line_item_{col}_unparsed" for col in failed]
+        item.warning_codes = ["unsupported_number_format" for _ in failed]
         items.append(item)
 
 
