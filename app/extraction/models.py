@@ -35,11 +35,23 @@ class PartyValue(BaseModel):
         )
 
 
+class LineItemValue(BaseModel):
+    item_no: str | None = None
+    description: str | None = None
+    quantity: str | None = None          # normalized decimal string
+    unit_of_measure: str | None = None
+    unit_price: str | None = None        # normalized decimal string
+    amount: str | None = None            # normalized decimal string
+    strategy: str = "coordinate_table"
+    warning_codes: list[str] = []
+
+
 class ExtractionResult(BaseModel):
     # canonical field name -> extracted value
     fields: dict[str, ExtractedValue] = {}
     vendor: PartyValue | None = None
     ship_to: PartyValue | None = None
+    line_items: list[LineItemValue] = []
     warning_codes: list[str] = []
 
     def get(self, name: str) -> ExtractedValue | None:

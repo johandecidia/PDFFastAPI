@@ -12,6 +12,7 @@ from app.normalization import NormalizationError, normalize_date, parse_decimal
 from app.profiles.models import DocumentProfile
 
 from . import field_extractor as fx
+from .line_item_extractor import parse_line_items
 from .party_extractor import extract_parties
 from .models import ExtractedValue, ExtractionResult
 
@@ -71,14 +72,20 @@ class PurchaseOrderExtractionEngine:
             if contact:
                 vendor.contact = contact
 
+        line_items, line_warnings = parse_line_items(document, profile)
+
         warning_codes: list[str] = []
         for value in fields.values():
             warning_codes.extend(value.warning_codes)
+        warning_codes.extend(line_warnings)
+        for item in line_items:
+            warning_codes.extend(item.warning_codes)
 
         return ExtractionResult(
             fields=fields,
             vendor=vendor,
             ship_to=ship_to,
+            line_items=line_items,
             warning_codes=_dedup(warning_codes),
         )
 
