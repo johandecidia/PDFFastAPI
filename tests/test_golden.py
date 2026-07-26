@@ -12,7 +12,11 @@ from pathlib import Path
 
 import pytest
 
+from app import service
+from app.extraction import PurchaseOrderExtractionEngine
 from app.parser import parse_mcr_purchase_order
+from app.profiles import FileProfileRepository
+from tests.doc_factory import doc_from_text
 
 FIXTURE_ROOT = (
     Path(__file__).parent
@@ -81,14 +85,25 @@ class TestEnglishGolden:
         assert_matches_expected(result, _load_expected("en"))
 
 
-class TestSwedishGolden:
-    # The Swedish extraction pipeline is introduced in later steps; the fixture and its
-    # expected values are staged here in Step 1 so the target is version-controlled.
-    @pytest.mark.skip(reason="Swedish extraction is implemented in later steps")
-    def test_swedish_extraction_matches_golden(self):  # pragma: no cover
-        result = parse_mcr_purchase_order(_load_source_text("sv"))
-        assert_matches_expected(result, _load_expected("sv"))
+def _run_pipeline(lang):
+    """Run the full profile-based pipeline against a source-text fixture."""
+    repo = FileProfileRepository()
+    engine = PurchaseOrderExtractionEngine()
+    document = doc_from_text(_load_source_text(lang))
+    return service.extract_purchase_order(document, repo, engine)
 
+
+class TestServicePipelineGolden:
+    """End-to-end golden through resolver -> engine -> validation -> response."""
+
+    def test_english_matches_golden(self):
+        assert_matches_expected(_run_pipeline("en"), _load_expected("en"))
+
+    def test_swedish_matches_golden(self):
+        assert_matches_expected(_run_pipeline("sv"), _load_expected("sv"))
+
+
+class TestSwedishGolden:
     def test_swedish_golden_fixture_is_wellformed(self):
         """Guard the staged Swedish golden values so they cannot silently rot."""
         expected = _load_expected("sv")
