@@ -20,7 +20,7 @@ import re
 from app.document_reader import DocumentRepresentation, DocumentWord
 from app.profiles.models import DocumentProfile
 
-from .layout import find_table_header, group_rows, x_overlap
+from .layout import find_table_header, x_overlap
 from .models import ExtractedValue
 
 # A number possibly containing thousands separators (space/NBSP/narrow/figure) and a
