@@ -7,6 +7,7 @@ from .confidence import (
     decide_status,
 )
 from .purchase_order import (
+    CRITICAL_CODES,
     LINE_AMOUNT_TOLERANCE,
     TOTAL_TOLERANCE,
     WARNING_CATALOG,
@@ -21,6 +22,7 @@ __all__ = [
     "ValidationOutcome",
     "WarningItem",
     "WARNING_CATALOG",
+    "CRITICAL_CODES",
     "make_warning",
     "LINE_AMOUNT_TOLERANCE",
     "TOTAL_TOLERANCE",

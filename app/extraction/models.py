@@ -31,7 +31,14 @@ class PartyValue(BaseModel):
 
     def is_empty(self) -> bool:
         return not any(
-            [self.company, self.contact, self.address, self.postal_code, self.city]
+            [
+                self.company,
+                self.contact,
+                self.address,
+                self.postal_code,
+                self.city,
+                self.vat_registration_no,
+            ]
         )
 
 

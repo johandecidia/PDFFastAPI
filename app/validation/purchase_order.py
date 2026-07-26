@@ -44,7 +44,7 @@ WARNING_CATALOG: dict[str, tuple[str, Severity]] = {
     "legacy_parser_fallback_used": ("Extraction fell back to the legacy parser", "warning"),
 }
 
-_CRITICAL_CODES = {
+CRITICAL_CODES = {
     "unknown_document_profile",
     "ambiguous_document_profile",
     "purchase_order_number_not_found",
@@ -114,7 +114,7 @@ def validate(resolved: ResolvedProfile, extraction: ExtractionResult) -> Validat
     total_mismatch = _check_total(extraction, amount_excl_vat, codes)
 
     codes = _dedup_ordered(codes)
-    critical = bool(_CRITICAL_CODES & set(codes))
+    critical = bool(CRITICAL_CODES & set(codes))
 
     confidence = compute_confidence(
         ConfidenceInputs(

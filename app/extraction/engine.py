@@ -14,7 +14,7 @@ from app.profiles.models import DocumentProfile
 from . import field_extractor as fx
 from .line_item_extractor import parse_line_items
 from .party_extractor import extract_parties
-from .models import ExtractedValue, ExtractionResult
+from .models import ExtractedValue, ExtractionResult, PartyValue
 
 _NONE = "none"
 
@@ -63,14 +63,18 @@ class PurchaseOrderExtractionEngine:
         ship_to = parties.get("ship_to")
 
         # The VAT number and buy-from contact are separate header lines; fold them into
-        # the vendor party when present.
+        # the vendor party (creating a minimal one if there was no address block).
+        vat = fields["vat_registration_number"].value
+        contact = fields["vendor_contact"].value if "vendor_contact" in fields else None
         if vendor is not None:
-            vat = fields["vat_registration_number"].value
             if vat:
                 vendor.vat_registration_no = vat
-            contact = fields["vendor_contact"].value if "vendor_contact" in fields else None
             if contact:
                 vendor.contact = contact
+        elif vat or contact:
+            vendor = PartyValue(
+                contact=contact, vat_registration_no=vat, strategy="header_fields"
+            )
 
         line_items, line_warnings = parse_line_items(document, profile)
 
