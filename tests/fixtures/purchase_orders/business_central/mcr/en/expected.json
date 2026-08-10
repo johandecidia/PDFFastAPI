@@ -1,0 +1,40 @@
+{
+  "language": "en",
+  "profile_key": "mcr_bc_purchase_order_en_v1",
+  "status": "completed",
+  "requires_review": false,
+  "purchase_order_number": "100000",
+  "vendor_number": "L00141",
+  "order_date": "2024-08-16",
+  "currency": "EUR",
+  "vendor": {
+    "company": "MCR GmbH",
+    "contact": "Karin Schaefer",
+    "vat_registration_no": "DE814860766",
+    "city": "Bessenbach",
+    "country": "Germany"
+  },
+  "ship_to": {
+    "company": "MCR Mobile Container Repair AB",
+    "city": "Malmö"
+  },
+  "line_items": [
+    {
+      "item_no": "ART10247",
+      "description": "Vändskiva (komplett)",
+      "quantity": "1",
+      "unit_of_measure": "Pieces",
+      "unit_price": "5.00",
+      "amount": "5.00"
+    },
+    {
+      "item_no": "ART10248",
+      "description": "Bolt M12",
+      "quantity": "10",
+      "unit_of_measure": "Pieces",
+      "unit_price": "2.50",
+      "amount": "25.00"
+    }
+  ],
+  "amount_excl_vat": "30.00"
+}

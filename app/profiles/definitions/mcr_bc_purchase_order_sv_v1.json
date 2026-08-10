@@ -1,0 +1,265 @@
+{
+  "profile_key": "mcr_bc_purchase_order_sv_v1",
+  "version": 2,
+  "active": true,
+  "document_type": "purchase_order",
+  "language": "sv",
+  "source_system": "business_central",
+  "issuer": "MCR Mobile Container Repair AB",
+  "detection": {
+    "minimum_score": 2.0,
+    "anchors": [
+      {"text": "Inköpsorder", "weight": 2.0, "required": true},
+      {"text": "Leverantörsnr", "weight": 1.0},
+      {"text": "Belopp exkl. moms", "weight": 1.0},
+      {"text": "MCR Mobile Container Repair AB", "weight": 0.5}
+    ]
+  },
+  "locale": {
+    "decimal_separator": ",",
+    "thousands_separators": [" ", " ", " ", " "],
+    "date_formats": ["%y-%m-%d", "%Y-%m-%d"]
+  },
+  "labels": {
+    "purchase_order_number": ["Nr"],
+    "vendor_number": ["Leverantörsnr"],
+    "order_date": ["Orderdatum"],
+    "expected_receipt_date": ["Leveransdatum"],
+    "payment_terms": ["Betalningsvillkor"],
+    "shipment_method": ["Leveransvillkor"],
+    "note_of_goods": ["Godsmärke"],
+    "vendor_address": ["Leverantörsadress"],
+    "vendor_contact": ["Er kontakt"],
+    "ship_to_address": ["Leveransadress"],
+    "purchaser": ["Inköpare"],
+    "vat_registration_number": ["Momsreg.nr"],
+    "amount_excl_vat": ["Belopp exkl. moms"],
+    "page": ["Sida"]
+  },
+  "fields": {
+    "purchase_order_number": {
+      "labels": ["Nr"],
+      "value_position": "right",
+      "same_row": true,
+      "type": "text",
+      "section": "header",
+      "exact_label_match": true,
+      "notes": "Header label 'Nr' must be matched as a whole line/cell so the line-table 'Nr' column is never picked up. Expected: 100006."
+    },
+    "vendor_number": {
+      "labels": ["Leverantörsnr"],
+      "value_position": "right",
+      "same_row": true,
+      "type": "text",
+      "section": "header",
+      "notes": "Expected: 1203."
+    },
+    "order_date": {
+      "labels": ["Orderdatum"],
+      "value_position": "right",
+      "same_row": true,
+      "type": "date",
+      "section": "header",
+      "notes": "Printed as YY-MM-DD (26-08-03) — parsed with locale.date_formats."
+    },
+    "expected_receipt_date": {
+      "labels": ["Leveransdatum"],
+      "value_position": "right",
+      "same_row": true,
+      "type": "date",
+      "section": "header"
+    },
+    "payment_terms": {
+      "labels": ["Betalningsvillkor"],
+      "value_position": "right",
+      "same_row": true,
+      "type": "text",
+      "section": "header",
+      "notes": "Free text that may contain spaces and digits, e.g. '1 dag netto' — take the whole cell, not the first token."
+    },
+    "shipment_method": {
+      "labels": ["Leveransvillkor"],
+      "value_position": "right",
+      "same_row": true,
+      "type": "text",
+      "section": "header"
+    },
+    "note_of_goods": {
+      "labels": ["Godsmärke"],
+      "value_position": "right",
+      "same_row": true,
+      "type": "text",
+      "section": "header",
+      "notes": "Expected: IF117064."
+    },
+    "purchaser": {
+      "labels": ["Inköpare"],
+      "value_position": "right",
+      "same_row": true,
+      "type": "text",
+      "section": "header"
+    },
+    "page": {
+      "labels": ["Sida"],
+      "value_position": "right",
+      "same_row": true,
+      "type": "text",
+      "section": "header",
+      "notes": "Rendered as 'Sida 1 av 1'."
+    },
+    "vendor_address": {
+      "labels": ["Leverantörsadress"],
+      "value_position": "below",
+      "same_row": false,
+      "type": "text",
+      "section": "vendor",
+      "notes": "Multi-row block: company (Flex-Box CITIHKHXXXX), street (23 Luard Road), city (Hongkong)."
+    },
+    "vendor_contact": {
+      "labels": ["Er kontakt"],
+      "value_position": "right",
+      "same_row": true,
+      "type": "text",
+      "section": "vendor"
+    },
+    "ship_to_address": {
+      "labels": ["Leveransadress"],
+      "value_position": "below",
+      "same_row": false,
+      "type": "text",
+      "section": "ship_to",
+      "notes": "Multi-row block; first row is the location, e.g. 'Lager MCR05'."
+    },
+    "vat_registration_number": {
+      "labels": ["Momsreg.nr"],
+      "value_position": "right",
+      "same_row": true,
+      "type": "text",
+      "section": "issuer_footer",
+      "notes": "Belongs to the ISSUER (MCR), not to the vendor. The footer prints 'Momsreg.nr' next to sibling labels such as 'SWIFT'; a bare sibling label is never this field's value."
+    },
+    "amount_excl_vat": {
+      "labels": ["Belopp exkl. moms"],
+      "value_position": "below",
+      "same_row": false,
+      "type": "amount",
+      "section": "totals",
+      "currency_inline": true,
+      "currency_pattern": "^[A-Z]{3}$",
+      "notes": "Layout is 'Belopp exkl. moms' with 'USD 7 520,00' on the row below: a 3-letter currency code precedes the amount. Strip the code, then parse the number with locale (space/NBSP thousands separator, comma decimal) -> 7520.00."
+    },
+    "currency": {
+      "labels": ["Belopp exkl. moms"],
+      "value_position": "below",
+      "same_row": false,
+      "type": "currency",
+      "section": "totals",
+      "currency_inline": true,
+      "currency_pattern": "^[A-Z]{3}$",
+      "notes": "Taken from the leading token of the amount cell below 'Belopp exkl. moms'. Expected: USD."
+    }
+  },
+  "sections": {
+    "header": {
+      "description": "Order metadata block under the 'Inköpsorder' title: label in the left cell, value in the right cell of the same row.",
+      "belongs_to": "order",
+      "anchors": ["Inköpsorder", "Nr", "Leverantörsnr", "Orderdatum"],
+      "ends_before": ["Leverantörsadress", "Leveransadress", "Beskrivning"],
+      "fields": [
+        "purchase_order_number",
+        "vendor_number",
+        "order_date",
+        "expected_receipt_date",
+        "payment_terms",
+        "shipment_method",
+        "note_of_goods",
+        "purchaser",
+        "page"
+      ]
+    },
+    "vendor": {
+      "description": "Buy-from party. Only values inside this block describe the vendor.",
+      "belongs_to": "vendor",
+      "anchors": ["Leverantörsadress", "Er kontakt"],
+      "ends_before": ["Leveransadress", "Beskrivning", "Belopp exkl. moms"],
+      "fields": ["vendor_address", "vendor_contact"]
+    },
+    "ship_to": {
+      "description": "Delivery party — an MCR location, not the vendor.",
+      "belongs_to": "ship_to",
+      "anchors": ["Leveransadress"],
+      "ends_before": ["Beskrivning", "Belopp exkl. moms"],
+      "fields": ["ship_to_address"]
+    },
+    "line_table": {
+      "description": "Line item table; columns are delimited by the x-positions of the header row.",
+      "belongs_to": "order",
+      "anchors": ["Nr", "Beskrivning", "Antal", "Enhet", "A-pris", "Belopp"],
+      "ends_before": ["Belopp exkl. moms", "Summa", "Moms"],
+      "fields": []
+    },
+    "totals": {
+      "description": "Totals block below the line table.",
+      "belongs_to": "order",
+      "anchors": ["Belopp exkl. moms", "Summa", "Moms"],
+      "ends_before": ["MCR Mobile Container Repair AB", "Momsreg.nr"],
+      "fields": ["amount_excl_vat", "currency"]
+    },
+    "issuer_footer": {
+      "description": "MCR's own company, tax and bank details, repeated at the bottom of every page. These are ISSUER values and must never be read as vendor or ship-to values.",
+      "belongs_to": "issuer",
+      "anchors": [
+        "MCR Mobile Container Repair AB",
+        "Momsreg.nr",
+        "Org.nr",
+        "Bankgiro",
+        "IBAN",
+        "SWIFT"
+      ],
+      "fields": ["vat_registration_number"],
+      "value_stop_labels": [
+        "Momsreg.nr",
+        "Org.nr",
+        "Bankgiro",
+        "IBAN",
+        "SWIFT",
+        "Telefon",
+        "E-post"
+      ],
+      "excluded_from": ["vendor", "ship_to"]
+    }
+  },
+  "value_mappings": {
+    "unit_of_measure": {
+      "Styck": "Styck",
+      "Stk": "Styck",
+      "st": "Styck",
+      "Pieces": "Pieces",
+      "Pcs": "Pieces",
+      "Each": "Each",
+      "EA": "EA"
+    }
+  },
+  "line_table": {
+    "headers": {
+      "item_no": ["Nr"],
+      "description": ["Beskrivning"],
+      "quantity": ["Antal"],
+      "unit_of_measure": ["Enhet"],
+      "unit_price": ["A-pris"],
+      "amount": ["Belopp"]
+    },
+    "stop_anchors": ["Belopp exkl. moms", "Summa", "Moms"],
+    "column_strategy": "header_boundaries",
+    "continuation_rows": {
+      "enabled": true,
+      "merge_description": true,
+      "description_join": " "
+    },
+    "item_no_wrapping": {
+      "enabled": true,
+      "join_without_space": true,
+      "continues_when_ends_with": ["-"]
+    }
+  }
+}

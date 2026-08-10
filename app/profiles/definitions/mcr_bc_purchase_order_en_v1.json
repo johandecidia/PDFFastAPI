@@ -1,0 +1,61 @@
+{
+  "profile_key": "mcr_bc_purchase_order_en_v1",
+  "version": 1,
+  "active": true,
+  "document_type": "purchase_order",
+  "language": "en",
+  "source_system": "business_central",
+  "issuer": "MCR Mobile Container Repair AB",
+  "detection": {
+    "minimum_score": 2.0,
+    "anchors": [
+      {"text": "Purchase Order", "weight": 2.0, "required": true},
+      {"text": "Vendor No.", "weight": 1.0},
+      {"text": "Amount Excl. VAT", "weight": 1.0},
+      {"text": "MCR Mobile Container Repair AB", "weight": 0.5}
+    ]
+  },
+  "locale": {
+    "decimal_separator": ",",
+    "thousands_separators": [" ", " ", " ", " "],
+    "date_formats": ["%y-%m-%d", "%Y-%m-%d"]
+  },
+  "labels": {
+    "purchase_order_number": ["No."],
+    "vendor_number": ["Vendor No."],
+    "order_date": ["Order Date"],
+    "expected_receipt_date": ["Shipment Date"],
+    "payment_terms": ["Payment Terms"],
+    "shipment_method": ["Shipment Method"],
+    "note_of_goods": ["Note of Goods"],
+    "vendor_address": ["Buy-from Address"],
+    "vendor_contact": ["Buy-from Contact"],
+    "ship_to_address": ["Ship-to Address"],
+    "purchaser": ["Purchaser"],
+    "vat_registration_number": ["VAT Registration No."],
+    "amount_excl_vat": ["Amount Excl. VAT"],
+    "page": ["Page"]
+  },
+  "value_mappings": {
+    "unit_of_measure": {
+      "Styck": "Styck",
+      "Stk": "Styck",
+      "st": "Styck",
+      "Pieces": "Pieces",
+      "Pcs": "Pieces",
+      "Each": "Each",
+      "EA": "EA"
+    }
+  },
+  "line_table": {
+    "headers": {
+      "item_no": ["No."],
+      "description": ["Description"],
+      "quantity": ["Quantity"],
+      "unit_of_measure": ["Unit of Measure"],
+      "unit_price": ["Unit Price"],
+      "amount": ["Amount"]
+    },
+    "stop_anchors": ["Amount Excl. VAT", "Total"]
+  }
+}

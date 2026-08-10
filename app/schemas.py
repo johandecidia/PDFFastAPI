@@ -27,7 +27,11 @@ class PurchaseOrder(BaseModel):
     purchase_order_number: str
     vendor_number: Optional[str] = None
     order_date: Optional[str] = None
+    # Mapped from the document's "Shipment Date" / "Leveransdatum" field — not
+    # necessarily a universal Business Central definition.
+    expected_receipt_date: Optional[str] = None
     payment_terms: Optional[str] = None
+    shipment_method: Optional[str] = None
     note_of_goods: Optional[str] = None
     currency: Optional[str] = "EUR"
     vendor: Optional[Party] = None
@@ -42,4 +46,9 @@ class ExtractionResponse(BaseModel):
     confidence: float
     requires_review: bool
     warnings: list[str]
+    # Additive metadata (does not break existing clients).
+    warning_codes: list[str] = []
+    detected_language: Optional[str] = None
+    profile_key: Optional[str] = None
+    profile_version: Optional[int] = None
     data: Optional[PurchaseOrder] = None

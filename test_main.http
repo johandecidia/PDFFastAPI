@@ -1,11 +1,36 @@
-# Test your FastAPI endpoints
+# Manual endpoint checks (JetBrains HTTP client). Replace the file path as needed.
 
-GET http://127.0.0.1:8000/
+GET http://127.0.0.1:8000/health
 Accept: application/json
 
 ###
 
-GET http://127.0.0.1:8000/hello/User
-Accept: application/json
+# Auto-detect language and profile
+POST http://127.0.0.1:8000/v1/purchase-orders/extract
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="purchase-order.pdf"
+Content-Type: application/pdf
+
+< ./purchase-order.pdf
+--boundary--
+
+###
+
+# Force the Swedish profile
+POST http://127.0.0.1:8000/v1/purchase-orders/extract
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="profile_key"
+
+mcr_bc_purchase_order_sv_v1
+--boundary
+Content-Disposition: form-data; name="file"; filename="purchase-order.pdf"
+Content-Type: application/pdf
+
+< ./purchase-order.pdf
+--boundary--
 
 ###
