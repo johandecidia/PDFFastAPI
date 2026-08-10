@@ -32,6 +32,33 @@ LABEL_FIELDS = [
 DATE_FIELDS = {"order_date", "expected_receipt_date"}
 
 
+def _stop_labels(profile: DocumentProfile) -> list[str]:
+    """Every label that can terminate another field's value on a shared row.
+
+    BC prints two label/value pairs per header row and a row of bare footer labels
+    ("Momsreg.nr SWIFT"), so a value ends at the next label. Sourced from the profile's
+    labels plus each section's ``value_stop_labels``. Longest first, so "Er kontakt"
+    wins over a shorter label that prefixes it.
+    """
+    labels = [label for group in profile.labels.values() for label in group]
+    for section in profile.sections.values():
+        labels.extend(section.value_stop_labels)
+    return sorted(set(labels), key=len, reverse=True)
+
+
+def _excluded_from(profile: DocumentProfile, field: str, party: str) -> bool:
+    """True when the profile scopes ``field`` to a section fenced off from ``party``.
+
+    ``vat_registration_number`` lives in the issuer footer (MCR's own Momsreg.nr), so
+    it must never be folded into the vendor.
+    """
+    rule = profile.fields.get(field)
+    if rule is None or rule.section is None:
+        return False
+    section = profile.sections.get(rule.section)
+    return section is not None and party in section.excluded_from
+
+
 def _dedup(codes: list[str]) -> list[str]:
     seen: set[str] = set()
     ordered: list[str] = []
@@ -47,13 +74,14 @@ class PurchaseOrderExtractionEngine:
         self, document: DocumentRepresentation, profile: DocumentProfile
     ) -> ExtractionResult:
         lines = fx.text_lines(document)
+        stop_labels = _stop_labels(profile)
         fields: dict[str, ExtractedValue] = {}
 
         fields["purchase_order_number"] = self._po_number(document, profile, lines)
         fields["vendor_number"] = self._vendor_number(document, profile, lines)
 
         for field in LABEL_FIELDS:
-            fields[field] = self._label_field(field, profile, lines)
+            fields[field] = self._label_field(field, profile, lines, stop_labels)
 
         fields["currency"] = fx.detect_currency(document)
         fields["amount_excl_vat"] = self._amount_excl_vat(profile, lines)
@@ -65,6 +93,8 @@ class PurchaseOrderExtractionEngine:
         # The VAT number and buy-from contact are separate header lines; fold them into
         # the vendor party (creating a minimal one if there was no address block).
         vat = fields["vat_registration_number"].value
+        if _excluded_from(profile, "vat_registration_number", "vendor"):
+            vat = None  # issuer footer value — not the vendor's
         contact = fields["vendor_contact"].value if "vendor_contact" in fields else None
         if vendor is not None:
             if vat:
@@ -115,8 +145,10 @@ class PurchaseOrderExtractionEngine:
             )
         return found or ExtractedValue(value=None, strategy=_NONE)
 
-    def _label_field(self, field, profile, lines) -> ExtractedValue:
-        found = fx.value_after_label(lines, profile.labels.get(field, []))
+    def _label_field(self, field, profile, lines, stop_labels) -> ExtractedValue:
+        own = set(profile.labels.get(field, []))
+        stops = [label for label in stop_labels if label not in own]
+        found = fx.value_after_label(lines, profile.labels.get(field, []), stops)
         if found is None or not found.value:
             return ExtractedValue(value=None, strategy=_NONE)
         if field in DATE_FIELDS:
@@ -130,8 +162,11 @@ class PurchaseOrderExtractionEngine:
         return found
 
     def _amount_excl_vat(self, profile, lines) -> ExtractedValue:
+        rule = profile.fields.get("amount_excl_vat")
         found = fx.amount_after_or_before_label(
-            lines, profile.labels.get("amount_excl_vat", [])
+            lines,
+            profile.labels.get("amount_excl_vat", []),
+            prefer_below=bool(rule and rule.value_position == "below"),
         )
         if found is None:
             return ExtractedValue(value=None, strategy=_NONE)

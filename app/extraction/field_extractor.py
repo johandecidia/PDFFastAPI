@@ -37,16 +37,56 @@ def text_lines(document: DocumentRepresentation) -> list[str]:
 # --------------------------------------------------------------------------- #
 # Text strategies
 # --------------------------------------------------------------------------- #
-def value_after_label(lines: list[str], labels: list[str]) -> ExtractedValue | None:
+def _label_at(line_low: str, needle: str) -> int | None:
+    """Index of ``needle`` in ``line_low`` as a standalone label, else ``None``.
+
+    The label must start the line or follow whitespace (so "nr" never matches inside
+    "Momsreg.nr") and must be followed by whitespace, a separator or end of line.
+    """
+    start = 0
+    while True:
+        index = line_low.find(needle, start)
+        if index < 0:
+            return None
+        end = index + len(needle)
+        before_ok = index == 0 or line_low[index - 1].isspace()
+        after_ok = end == len(line_low) or line_low[end].isspace() or line_low[end] in ":"
+        if before_ok and after_ok:
+            return index
+        start = index + 1
+
+
+def _cut_at_next_label(rest: str, stop_labels: list[str]) -> str:
+    """Truncate ``rest`` at the first standalone stop label.
+
+    BC prints two label/value pairs per header row ("Orderdatum 26-08-03 Godsmärke
+    IF117064"), so a value ends where the next column's label begins.
+    """
+    low = rest.lower()
+    cut = len(rest)
+    for label in stop_labels:
+        index = _label_at(low, label.lower())
+        if index is not None and index < cut:
+            cut = index
+    return rest[:cut]
+
+
+def value_after_label(
+    lines: list[str], labels: list[str], stop_labels: list[str] | None = None
+) -> ExtractedValue | None:
     for label in labels:
         needle = label.lower()
         for line in lines:
             stripped = line.strip()
-            low = stripped.lower()
-            if low.startswith(needle) and len(stripped) > len(label):
-                value = stripped[len(label):].strip(" :\t-")
-                if value:
-                    return ExtractedValue(value=value, strategy="value_after_label")
+            index = _label_at(stripped.lower(), needle)
+            if index is None:
+                continue
+            rest = stripped[index + len(label):]
+            if stop_labels:
+                rest = _cut_at_next_label(rest, stop_labels)
+            value = rest.strip(" :\t-")
+            if value:
+                return ExtractedValue(value=value, strategy="value_after_label")
     return None
 
 
@@ -174,13 +214,23 @@ def number_tokens(text: str) -> list[str]:
     return [m.group(0) for m in _NUMBER_RE.finditer(text)]
 
 
+def _neighbour_line(stripped: list[str], index: int, step: int) -> str | None:
+    """Nearest non-empty line above (``step`` -1) or below (``step`` +1) ``index``."""
+    j = index + step
+    while 0 <= j < len(stripped) and not stripped[j]:
+        j += step
+    return stripped[j] if 0 <= j < len(stripped) else None
+
+
 def amount_after_or_before_label(
-    lines: list[str], labels: list[str]
+    lines: list[str], labels: list[str], *, prefer_below: bool = False
 ) -> tuple[str, str] | None:
     """Return (raw_number, strategy) for the amount associated with ``labels``.
 
-    Prefers a number on the same line after the label; falls back to the nearest
-    non-empty line above (which in the English layout carries "EUR 30,00").
+    Prefers a number on the same line after the label. ``prefer_below`` (set from the
+    profile's ``value_position: "below"``) then looks at the nearest non-empty line
+    below, which in the Swedish layout carries "USD 7 520,00" under "Belopp exkl.
+    moms". Finally falls back to the line above (the English layout's "EUR 30,00").
     """
     match: tuple[str, str] | None = None
     stripped = [ln.strip() for ln in lines]
@@ -194,11 +244,14 @@ def amount_after_or_before_label(
             if tokens:
                 match = (tokens[-1], "value_after_label")
                 continue
-            j = i - 1
-            while j >= 0 and not stripped[j]:
-                j -= 1
-            if j >= 0:
-                prev_tokens = number_tokens(stripped[j])
-                if prev_tokens:
-                    match = (prev_tokens[-1], "value_before_label")
+            if prefer_below:
+                below = _neighbour_line(stripped, i, 1)
+                below_tokens = number_tokens(below) if below else []
+                if below_tokens:
+                    match = (below_tokens[-1], "value_below_label")
+                    continue
+            above = _neighbour_line(stripped, i, -1)
+            above_tokens = number_tokens(above) if above else []
+            if above_tokens:
+                match = (above_tokens[-1], "value_before_label")
     return match

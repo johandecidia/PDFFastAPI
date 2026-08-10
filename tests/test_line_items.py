@@ -150,3 +150,61 @@ class TestLegacyFallback:
             _profile(SV_KEY),
         )
         assert [i.item_no for i in items] == ["ART1"]
+
+
+# --------------------------------------------------------------------------- #
+# Real MCR Swedish BC table: pdfplumber glues adjacent narrow columns
+# ("AntalEnhet" in the header, "3Styck" in the data), descriptions wrap onto the
+# next row, and a long item number wraps ("CON22G1-" + "WW").
+# --------------------------------------------------------------------------- #
+SV_REAL_TABLE = [
+    ("Nr", 60, 490), ("Beskrivning", 120, 490), ("AntalEnhet", 340, 490),
+    ("A-pris", 440, 490), ("Belopp", 530, 490),
+    # line 1 + its wrapped description row
+    ("CON22G1", 60, 475), ("NY", 120, 475), ("20fots", 140, 475),
+    ("DRY", 178, 475), ("VAN", 205, 475), ("container,", 232, 475),
+    ("ventilerad", 285, 475), ("3Styck", 355, 475),
+    ("1", 437, 475), ("880,00", 447, 475),
+    ("5", 530, 475), ("640,00", 540, 475),
+    ("(gatt", 120, 460), ("en", 150, 460), ("lastad", 168, 460), ("resa)", 205, 460),
+    # line 2 + its wrapped item-number/description row
+    ("CON22G1-", 60, 445), ("BEGAGNAD", 120, 445), ("20fots", 180, 445),
+    ("container,", 215, 445), ("ventilerad,", 270, 445), ("1Styck", 355, 445),
+    ("1", 437, 445), ("880,00", 447, 445),
+    ("1", 530, 445), ("880,00", 540, 445),
+    ("WW", 60, 430), ("WIND", 120, 430), ("&", 155, 430), ("WATERTIGHT", 172, 430),
+    # totals row — a stop anchor, never an item
+    ("Belopp", 480, 415), ("exkl.", 515, 415), ("moms", 545, 415),
+    ("USD", 500, 400), ("7", 528, 400), ("520,00", 538, 400),
+]
+
+
+class TestSwedishRealLayout:
+    def _items(self, tmp_path):
+        doc = _read(tmp_path, "sv_real.pdf", [SV_REAL_TABLE])
+        return parse_line_items(doc, _profile(SV_KEY))
+
+    def test_glued_quantity_and_unit_column(self, tmp_path):
+        items, warnings = self._items(tmp_path)
+        assert warnings == []
+        assert [i.quantity for i in items] == ["3", "1"]
+        assert [i.unit_of_measure for i in items] == ["Styck", "Styck"]
+
+    def test_wrapped_item_number_is_joined_without_space(self, tmp_path):
+        items, _ = self._items(tmp_path)
+        assert [i.item_no for i in items] == ["CON22G1", "CON22G1-WW"]
+
+    def test_continuation_rows_extend_the_description(self, tmp_path):
+        items, _ = self._items(tmp_path)
+        assert items[0].description == (
+            "NY 20fots DRY VAN container, ventilerad (gatt en lastad resa)"
+        )
+        assert items[1].description == (
+            "BEGAGNAD 20fots container, ventilerad, WIND & WATERTIGHT"
+        )
+
+    def test_amounts_and_totals_row_excluded(self, tmp_path):
+        items, _ = self._items(tmp_path)
+        assert len(items) == 2
+        assert [i.unit_price for i in items] == ["1880.00", "1880.00"]
+        assert [i.amount for i in items] == ["5640.00", "1880.00"]

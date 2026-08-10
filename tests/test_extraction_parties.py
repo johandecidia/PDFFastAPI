@@ -33,7 +33,9 @@ class TestTextParties:
         assert result.vendor.company == "Containertjänst i Tyresö AB"
         assert result.vendor.contact == "Anna Svensson"
         assert result.vendor.city == "Tyresö"
-        assert result.vendor.vat_registration_no == "SE556677889901"
+        # "Momsreg.nr" on a Swedish MCR PO is MCR's own (issuer footer). The v2 profile
+        # scopes it to the issuer section and fences it off from the vendor.
+        assert result.vendor.vat_registration_no is None
         assert result.ship_to.company == "MCR Mobile Container Repair AB"
         assert result.ship_to.city == "Malmö"
 

@@ -126,3 +126,53 @@ def test_unparseable_date_warns():
     order_date = result.get("order_date")
     assert order_date.value is None
     assert "unsupported_date_format" in order_date.warning_codes
+
+
+# --------------------------------------------------------------------------- #
+# Real MCR Swedish BC layout: two label/value pairs per header row, a bare row of
+# footer labels, and the total printed on the line BELOW its label.
+# --------------------------------------------------------------------------- #
+SV_REAL_HEADER_TEXT = """Inköpsorder
+Nr Leverantörsnr Sida
+100006 1203 1
+Orderdatum 26-08-03 Godsmärke IF117064
+Leveransdatum Er kontakt
+Betalningsvillkor 1 dag netto
+Leveransvillkor
+Inköpare
+Belopp exkl. moms
+USD 7 520,00
+Momsreg.nr SWIFT
+SE556236159101 SWEDSESS
+"""
+
+
+class TestSwedishSharedRowLabels:
+    def _result(self):
+        return _engine().extract(doc_from_text(SV_REAL_HEADER_TEXT), _profile(SV_KEY))
+
+    def test_value_stops_at_the_next_label_on_the_row(self):
+        result = self._result()
+        # "Orderdatum 26-08-03 Godsmärke IF117064" carries two pairs on one row.
+        assert result.value("order_date") == "2026-08-03"
+        assert result.value("note_of_goods") == "IF117064"
+        assert result.get("order_date").warning_codes == []
+
+    def test_label_with_no_value_stays_empty(self):
+        result = self._result()
+        # "Leveransdatum Er kontakt" is two labels and no values.
+        assert result.value("expected_receipt_date") is None
+        assert result.get("expected_receipt_date").warning_codes == []
+        assert result.value("shipment_method") is None
+        assert result.value("purchaser") is None
+
+    def test_issuer_footer_label_is_not_a_vendor_vat(self):
+        result = self._result()
+        # "Momsreg.nr SWIFT" is a row of MCR's own footer labels, not a VAT number.
+        assert result.value("vat_registration_number") is None
+        assert result.vendor is None or result.vendor.vat_registration_no is None
+
+    def test_total_is_read_from_the_line_below_the_label(self):
+        result = self._result()
+        assert result.value("amount_excl_vat") == "7520.00"
+        assert result.value("currency") == "USD"
